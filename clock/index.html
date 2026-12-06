@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>New York · Pink Pocket Clock</title>
+<title>New York & Seoul · Pink Pocket Clock</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; padding: 14px; display: grid; min-height: 100svh; place-items: center; font-family: ui-monospace, Menlo, monospace; color: #503449; }
@@ -18,8 +18,12 @@ body { margin: 0; padding: 14px; display: grid; min-height: 100svh; place-items:
 .next { grid-area: 2 / 3; }
 .play { grid-area: 3 / 2; }
 .center { grid-area: 2 / 2; width: 112%; aspect-ratio: 1; border-radius: 50%; border: 1px solid #c999b1; background: linear-gradient(145deg,#e4a7c6,#f7d5e6); }
+.device{position:relative}
+#toggle{position:absolute;inset:0;border-radius:inherit;background:transparent;border:none;cursor:pointer;touch-action:manipulation}
+#toggle:focus-visible{outline:3px solid #863b64}
+#toggle:active~.wheel .center{box-shadow:inset 0 2px 6px #97426988}
 </style>
-<main class="device" aria-label="New York clock">
+<main class="device"><button id="toggle" type="button" aria-describedby="date time meta"></button>
   <div class="screen">
     <div class="date" id="date"></div>
     <time class="time" id="time"></time>
@@ -28,7 +32,9 @@ body { margin: 0; padding: 14px; display: grid; min-height: 100svh; place-items:
   <div class="wheel" aria-hidden="true"><span class="menu">MENU</span><span class="back">◀◀</span><span class="center"></span><span class="next">▶▶</span><span class="play">▶Ⅱ</span></div>
 </main>
 <script>
-const timeZone = "America/New_York";
+let seoul=false
+const button=document.querySelector('#toggle')
+function formats(timeZone){
 const dateFormat = new Intl.DateTimeFormat("en-US", {
   timeZone, weekday: "long", month: "long", day: "numeric"
 });
@@ -37,7 +43,14 @@ const timeFormat = new Intl.DateTimeFormat("en-US", {
   timeZoneName: "short"
 });
 
+return {dateFormat,timeFormat}
+}
+const ny=formats("America/New_York"),kr=formats("Asia/Seoul")
+button.onclick=()=>{seoul=!seoul;updateClock()}
 function updateClock(now = new Date()) {
+  const {dateFormat,timeFormat}=seoul?kr:ny
+  const action=seoul?'Switch to New York time':'Switch to Seoul time'
+  if(button.title!==action){button.title=action;button.setAttribute('aria-label',action)}
   const parts = Object.fromEntries(
     timeFormat.formatToParts(now).map(({type, value}) => [type, value])
   );
@@ -45,7 +58,7 @@ function updateClock(now = new Date()) {
   const time = document.querySelector("#time");
   time.textContent = parts.hour + ":" + parts.minute;
   time.dateTime = now.toISOString();
-  document.querySelector("#meta").textContent = parts.dayPeriod + " · " + parts.timeZoneName;
+  document.querySelector("#meta").textContent = parts.dayPeriod + " · " + (seoul ? "KST" : parts.timeZoneName);
 }
 
 updateClock();
