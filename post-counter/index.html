@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Days since last upload</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
 *{box-sizing:border-box}
 body{margin:0;min-height:100svh;display:grid;place-items:center;padding:8px}
 .phone{
@@ -16,9 +16,9 @@ body{margin:0;min-height:100svh;display:grid;place-items:center;padding:8px}
 }
 .speaker{margin:auto;width:5em;height:.86em;border-radius:45%;background:radial-gradient(circle,#481d32 0 .2em,transparent .25em) center/33.33% 100%,#efaac6;box-shadow:inset 0 .15em .2em #984967,0 .1em white}
 .crest{text-align:center;color:#c47b99;text-shadow:0 1px white;line-height:1.65}
-.screen{color:#243213;font-family:"VT323",monospace;padding:.7em;border:.33em solid #44283e;border-radius:8% / 6%;background:repeating-linear-gradient(0deg,#24311409 0 1px,transparent 1px 3px),linear-gradient(#e3edb3,#becf8d);box-shadow:inset 0 .2em .55em #4a582366,0 -.22em .28em #ae5876,0 .22em .22em #fff}
+.screen{color:#243213;font-family:"Press Start 2P",monospace;padding:.7em;border:.33em solid #44283e;border-radius:8% / 6%;background:repeating-linear-gradient(0deg,#24311409 0 1px,transparent 1px 3px),linear-gradient(#e3edb3,#becf8d);box-shadow:inset 0 .2em .55em #4a582366,0 -.22em .28em #ae5876,0 .22em .22em #fff}
 .status{display:flex;align-items:center;justify-content:space-between}
-#platform{text-transform:uppercase;font-size:1em;letter-spacing:.04em}
+#platform{text-transform:uppercase;font-size:.68em;letter-spacing:0}
 .signal{margin-left:auto;margin-right:.5em;width:1em;height:.75em;background:repeating-linear-gradient(90deg,currentColor 0 17%,transparent 17% 25%);clip-path:polygon(0 75%,25% 75%,25% 50%,50% 50%,50% 25%,75% 25%,75% 0,100% 0,100% 100%,0 100%)}
 .battery{border:.12em solid;display:flex;padding:.1em;gap:.09em;position:relative;margin-right:.16em}
 .battery:after{content:"";position:absolute;right:-.25em;top:25%;height:50%;width:.16em;background:currentColor}
@@ -26,9 +26,9 @@ body{margin:0;min-height:100svh;display:grid;place-items:center;padding:8px}
 @media(prefers-reduced-motion:no-preference){.battery.low i.on{animation:blink 1.6s steps(1,end) infinite}}
 .battery i{width:.25em;height:.5em}.on{background:currentColor}
 .message{height:10.5em;display:grid;align-content:center;justify-items:center;text-align:center}
-.line{font-size:1.55em;line-height:.95;height:1.9em;white-space:pre-line}
-.count{font-size:4.5em;line-height:.94;font-weight:400}
-.empty{margin-top:1em}.pending{visibility:hidden}
+.line{font-size:.95em;line-height:1.55;height:3.1em;white-space:pre-line}
+.count{font-size:3em;line-height:1.4;font-weight:400}
+.empty{font-size:.65em;line-height:1.5;margin-top:1em}.pending{visibility:hidden}
 .flash{animation:blink 1.1s steps(1,end) 3}
 @keyframes blink{50%{opacity:.22}}
 button{cursor:pointer;color:inherit;font:inherit}
@@ -46,6 +46,7 @@ button{cursor:pointer;color:inherit;font:inherit}
 .key:nth-child(3n){transform:translateY(-.24em) rotate(-9deg);flex-direction:row-reverse}
 @media(max-height:400px){.phone{font-size:min(1rem,5vw,3.98svh);padding-block:1em}.keypad{display:none}.controls{margin-bottom:0}}
 @media(prefers-reduced-motion:reduce){.flash{animation:none}}
+body,button{text-transform:uppercase}
 </style>
 <main class="phone" aria-label="Social media post counter">
   <div class="speaker" aria-hidden="true"></div>
@@ -116,8 +117,9 @@ function render() {
   [...battery.children].forEach((bar,index) => bar.classList.toggle('on', index < bars));
   line.textContent = motion.matches ? phrase : '';
   count.textContent = days === null ? 'No upload date yet' : days;
+  count.style.fontSize = days !== null && String(days).length > 4 ? 12 / String(days).length + 'em' : '';
   count.className = days === null ? 'empty' : 'count';
-  announcement.textContent = days === null ? selected + ', no upload date yet.' : selected + ', days since last upload: ' + days;
+  announcement.textContent = days === null ? selected + ', no upload date yet.' : selected + ', days since last upload, ' + days;
   if (motion.matches) return;
   count.classList.add('pending');
   let letters = 0;
