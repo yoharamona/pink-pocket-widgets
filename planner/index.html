@@ -1,0 +1,59 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=referrer content=no-referrer><title>Pocket Week</title>
+<style>
+*{box-sizing:border-box}body{margin:4px;color:#502738;font:14px system-ui}main{border:1px solid #e0aec2;border-radius:18px;overflow:hidden;background:#fffbfd}header,nav,footer,form{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 14px}header{background:#fbe3ed}strong{font: bold 20px Georgia}b,strong,footer span{margin-right:auto}button,a,input{font:inherit;color:inherit;padding:6px 10px;border-radius:10px;border:1px solid #e7cbd6;background:white}button,a{cursor:pointer;text-decoration:none}button:hover,a:hover{background:#ffe7ef}button[aria-pressed=true],.today{background:#913459;color:white}section{display:grid;grid-template-columns:repeat(7,minmax(104px,1fr));overflow:auto;max-height:360px;min-height:160px}article{border:1px solid #f1dfe7;padding:5px;background:white}h3{position:sticky;top:0;background:#fff2f7;margin:0;border-radius:7px;text-align:center;padding:6px;font-size:13px}p{margin:6px 0;padding:7px;background:#ffe6ef;border-left:3px solid #d25280;border-radius:6px;overflow-wrap:anywhere}.busy{background:#edeafb;border-color:#8b79c0;color:#433669}time{display:block;font:bold 11px monospace;margin-bottom:4px}.list{display:block}.list h3{text-align:left}.list time{display:inline-block;min-width:108px}footer{font-size:12px}dialog{color:inherit;border:1px solid #cc90ad;border-radius:14px;max-width:min(95%,440px)}input{width:100%}[hidden]{display:none}
+</style>
+<main><header><strong>♡ Pocket Week</strong><button id=w>Week</button><button id=a>Agenda</button><a target=_blank rel=noreferrer href="https://calendar.google.com/calendar/render?action=TEMPLATE">+ Event ↗</a></header>
+<nav><b id=range></b><button id=prev aria-label=Previous>‹</button><button id=now>Today</button><button id=next aria-label=Next>›</button></nav>
+<footer><span id=msg role=status></span><button hidden id=refresh>Refresh</button><button id=pair>Connect</button></footer>
+<section id=grid></section></main>
+<dialog id=box><form id=login autocomplete=off><b>Connect your personal Google script</b><a target=_blank rel=noreferrer href="https://github.com/yoharamona/pink-pocket-widgets/tree/main/planner">Setup ↗</a>
+Use only your own deployment. The key unlocks event titles and times. Reloading locks the widget.
+<input aria-label="Deployment URL" id=url placeholder="Google Apps Script /exec URL" required><input aria-label="Private key" id=key type=password required pattern="[a-f0-9]{64}" placeholder="Private key" autocomplete=off>
+<button type=button id=gen>Generate key</button><button>Unlock</button><button type=button id=cancel>Cancel</button></form></dialog>
+<script>
+const D=86400000,H=D/24,today=()=>Math.floor((Date.now()+9*H)/D)*D-9*H,iso=x=>new Date(x+9*H).toISOString(),clock=x=>iso(x).slice(11,16),fmt=(x,o)=>new Date(x).toLocaleDateString('en-US',{timeZone:'Asia/Seoul',...o}),date=x=>fmt(x,{month:'short',day:'numeric'});
+let offset=0,list=false,auth=null,seq=0;
+function node(parent,tag,value=''){let n=document.createElement(tag);n.textContent=value;parent.append(n);return n}
+async function draw(){
+ const id=++seq,day=today(),count=list?14:7,start=day+D*(offset-(list?0:(new Date(day+9*H).getUTCDay()+6)%7));
+ w.setAttribute('aria-pressed',!list);a.setAttribute('aria-pressed',list);
+ range.textContent=date(start)+' – '+date(start+(count-1)*D)+' · Seoul';
+ prev.disabled=offset-count< -84;next.disabled=offset+count>84;
+ grid.replaceChildren();grid.className=list?'list':'';refresh.hidden=!auth;pair.textContent=auth?'Lock':'Connect';
+ let rows=[];
+ if(auth){
+ msg.textContent='Updating…';
+ try{
+ const res=await fetch(auth.url,{method:'POST',credentials:'omit',body:JSON.stringify({key:auth.key,day:iso(start).slice(0,10)}),signal:AbortSignal.timeout(25000)});
+ const data=await res.json();if(seq!==id)return;
+ const parse=v=>Date.parse(v.length===10?v+'T00:00:00+09:00':v);
+ rows=data.events.map(([s,e,title,busy])=>[parse(s),parse(e),title,busy,s.length===10]);
+ msg.textContent='Updated '+clock(Date.now())+' · Personal · '+({on:'Work busy times',off:'Work off',unavailable:'Work unavailable'}[data.work]);
+ }catch(_){if(seq===id)msg.textContent='Could not load. Check setup or lock and reconnect.';return}
+ }else{
+ msg.textContent='DEMO · Sample events only';
+ for(let i=-7;i<21;i++){let x=day+i*D,j=(i+7)%7;
+ if(j<5)rows.push([x+10*H,x+11*H,'Busy',1]);
+ if(j!==3)rows.push([x+15*H,x+16.5*H,['Sketchbook','Film a reel','Coffee walk','','Rough cut','Ceramics','Picnic'][j]])}
+ }
+ rows.sort((a,b)=>a[0]-b[0]);
+ for(let i=0;i<count;i++){let x=start+i*D,items=rows.filter(([s,e])=>s<x+D&&e>x&&(!list||offset<0||e>Date.now()));
+ if(list&&!items.length)continue;
+ let col=node(grid,'article'),head=node(col,'h3',fmt(x,{weekday:'short',day:'numeric',...(list?{month:'short'}:{})}));
+ if(x===day)head.className='today';
+ for(let [s,e,title,busy,all] of items){let card=node(col,'p');if(busy)card.className='busy';
+ node(card,'time',all?'All day':(s<x?'←':clock(s))+'–'+(e>x+D?'→':e===x+D?'24:00':clock(e)));
+ node(card,'span',busy?'Busy':title)}
+ }
+ if(!grid.children.length)node(grid,'p','No events in this range.');
+}
+w.onclick=()=>{list=false;offset=0;draw()};a.onclick=()=>{list=true;offset=0;draw()};
+prev.onclick=()=>{offset-=list?14:7;draw()};next.onclick=()=>{offset+=list?14:7;draw()};now.onclick=()=>{offset=0;draw()};refresh.onclick=draw;
+pair.onclick=()=>{if(auth){auth=null;draw()}else box.showModal()};
+cancel.onclick=()=>box.close();box.onclose=()=>{login.reset();key.type='password'};
+gen.onclick=()=>{key.type='text';key.value=Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('');key.select()};
+login.onsubmit=e=>{e.preventDefault();if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url.value.trim())){url.setCustomValidity('Use your Google deployment URL ending in /exec');url.reportValidity();return}
+ auth={url:url.value.trim(),key:key.value};box.close();draw()};
+url.oninput=()=>url.setCustomValidity('');
+setInterval(()=>{if(auth&&!document.hidden)draw()},120000);document.onvisibilitychange=()=>{if(!document.hidden)draw()};draw();
+</script></html>
