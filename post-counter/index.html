@@ -22,8 +22,8 @@ body{margin:0;min-height:100svh;display:grid;place-items:center;padding:8px}
 .signal{margin-left:auto;margin-right:.5em;width:1em;height:.75em;background:repeating-linear-gradient(90deg,currentColor 0 17%,transparent 17% 25%);clip-path:polygon(0 75%,25% 75%,25% 50%,50% 50%,50% 25%,75% 25%,75% 0,100% 0,100% 100%,0 100%)}
 .battery{border:.12em solid;display:flex;padding:.1em;gap:.09em;position:relative;margin-right:.16em}
 .battery:after{content:"";position:absolute;right:-.25em;top:25%;height:50%;width:.16em;background:currentColor}
-.battery.low{color:#b01424}
-@media(prefers-reduced-motion:no-preference){.battery.low{animation:blink 1.6s steps(1,end) infinite}}
+.battery.low i.on{color:#b01424}
+@media(prefers-reduced-motion:no-preference){.battery.low i.on{animation:blink 1.6s steps(1,end) infinite}}
 .battery i{width:.25em;height:.5em}.on{background:currentColor}
 .message{height:10.5em;display:grid;align-content:center;justify-items:center;text-align:center}
 .line{font-size:1.32em;line-height:1.06;height:2.12em;white-space:pre-line}
