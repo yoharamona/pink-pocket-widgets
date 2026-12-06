@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Time Lapsed - Notepad</title>
+<style>
+*{box-sizing:border-box}body{margin:0;display:grid;place-items:center;min-height:100vh;font:14px Arial;color:#30222d}
+main{width:min(96%,430px);border:1px solid #986581;border-radius:9px;padding:0 6px 6px;background:linear-gradient(130deg,#ffe4f5,#e4b7d8,#f8dfed);box-shadow:inset 0 0 3px white,0 4px 10px #63324d22}
+header{line-height:32px}b{float:right;background:linear-gradient(white,#ba779b);padding:0 8px;line-height:20px;border:1px solid #a67793;border-radius:0 0 5px 5px}
+section{background:#fffafd;border:1px solid #ceb6c5;padding:10px 14px}label{display:grid;grid-template-columns:57px 1fr 48px;align-items:center;height:30px;font-weight:bold}output{text-align:right}
+progress{appearance:none;width:100%;height:11px;border:none;accent-color:#dd76ad}
+progress::-webkit-progress-bar{background:#f6f0f5;box-shadow:inset 0 2px 4px #dcd2db;border-radius:3px;overflow:hidden}
+progress::-webkit-progress-value{background:linear-gradient(#ffeaf5,#cf609e,#f7bfdd)}
+</style><main><header><b aria-hidden="true">−　□　×</b>🗒 Time Lapsed - Notepad</header><section><label>Year<progress aria-label="Year" max="100"></progress><output></output></label><label>Month<progress aria-label="Month" max="100"></progress><output></output></label><label>Day<progress aria-label="Day" max="100"></progress><output></output></label></section></main>
+<script>
+function update(){
+  const now = new Date();
+  const y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
+  const periods = [
+    [new Date(y,0), new Date(y+1,0)],
+    [new Date(y,m), new Date(y,m+1)],
+    [new Date(y,m,d), new Date(y,m,d+1)]
+  ];
+  document.querySelectorAll('progress').forEach((bar,i)=>{
+    const [start,end] = periods[i];
+    bar.value = Math.floor(100*(now-start)/(end-start));
+    bar.nextElementSibling.value = bar.value+'%';
+  });
+}
+update();
+setInterval(update,15000);
+</script></html>
