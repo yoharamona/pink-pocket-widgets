@@ -42,6 +42,10 @@ article,aside,button{color:#39284e}
 #dial i:before{content:"";position:absolute;left:47%;width:6%;height:12%;background:currentColor}
 #next{position:relative}
 @media(prefers-reduced-motion:no-preference){#dial i{transition:transform .12s}}
+@media(prefers-reduced-motion:no-preference){
+ #lastBar{animation:charge 1.6s step-end infinite}
+}
+@keyframes charge{0%,100%{opacity:1}60%{opacity:0}}
 </style>
 <main><article><header>PocketShot　　 12.1 MEGA PIXELS</header>
 <section>
@@ -49,7 +53,8 @@ article,aside,button{color:#39284e}
 <path d="M46 18H61L49 33H61L35 59L41 40H30Z"/>
 <text x="72" y="48">AUTO</text>
 <rect x="174" y="25" width="51" height="24" rx="2" fill="none" stroke="currentColor" stroke-width="3"/>
-<path d="M226 31h5v12h-5z M179 30h11v14h-11z M194 30h11v14h-11z M209 30h11v14h-11z"/>
+<path d="M226 31h5v12h-5z M179 30h11v14h-11z M194 30h11v14h-11z"/>
+<rect id="lastBar" x="209" y="30" width="11" height="14"/>
 <path id="focusFrame" d="M76 88H33V131 M574 88H617V131 M33 309V352H76 M617 309V352H574" fill="none" stroke="currentColor" stroke-width="4" opacity=".7"/>
 <text x="31" y="411">F3.5</text><text id="iso" x="619" y="411" text-anchor="end">ISO 100</text>
 <path d="M265 393v14m20-11v8m20-8v8m20-11v14m20-11v8m20-8v8m20-11v14" stroke="currentColor" stroke-width="3"/>
