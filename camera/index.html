@@ -1,21 +1,21 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Pink Pocket Camera</title>
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap');
 *{box-sizing:border-box}body{margin:0;height:100dvh;display:grid;place-items:center;font-family:Arial,sans-serif}main{width:min(96vw,150dvh,660px);container-type:inline-size}
 article{position:relative;height:59cqw;margin-top:3cqw;border-radius:5cqw;background:linear-gradient(110deg,transparent 25%,#fff6,transparent 58%),linear-gradient(#ffdbe9,#eb9ebd 20%,#fac1d4 78%,#d57c9e);box-shadow:inset 0 0 0 .3cqw #a35c79,inset 1cqw 1cqw 1cqw #fff9,inset -1cqw -1.4cqw 1.3cqw #984864,0 .7cqw 1cqw #53263b44;color:#70344f}
 article>*{position:absolute}i{top:-2cqw;left:81%;width:12%;height:2.4cqw;z-index:-1;border-radius:1cqw;background:repeating-linear-gradient(90deg,#96828d,#fff .45cqw,#675861 .6cqw)}i+i{left:54%;width:9%}
 header{left:17%;top:2.4cqw;font:bold italic 2.3cqw Arial;letter-spacing:.15cqw;text-shadow:0 1px white}
-section{left:4%;top:7cqw;width:69%;height:48cqw;border:2cqw solid #31202d;border-radius:2.6cqw;box-shadow:0 0 0 .45cqw #fff9,0 0 0 1cqw #b56c88;background:repeating-linear-gradient(#fff0 0 .38cqw,#ffffff06 .4cqw .5cqw),radial-gradient(ellipse at bottom,#863968,#321e39 85%);color:#fff5fb;display:flex;flex-direction:column;justify-content:space-between;padding:2cqw 3cqw;font:bold 2.5cqw Menlo,monospace}
+section{left:4%;top:7cqw;width:69%;height:48cqw;border:2cqw solid #31202d;border-radius:2.6cqw;box-shadow:0 0 0 .45cqw #fff9,0 0 0 1cqw #b56c88;background:repeating-linear-gradient(#fff0 0 .38cqw,#ffffff06 .4cqw .5cqw),radial-gradient(ellipse at bottom,#863968,#321e39 85%);color:#fff5fb;display:flex;flex-direction:column;justify-content:space-between;padding:2cqw 3cqw;font:600 3cqw "Pixelify Sans",monospace}
 nav,footer{display:flex;justify-content:space-between}footer{color:#ffcee6;font-size:2.2cqw}div{text-align:center;background:linear-gradient(white,white) left top,linear-gradient(white,white) right top,linear-gradient(white,white) left bottom,linear-gradient(white,white) right bottom;background-size:4cqw .3cqw;background-repeat:no-repeat;letter-spacing:.18cqw;font-size:3cqw}
-strong{display:block;font-size:9cqw;line-height:1.4;text-shadow:0 0 2cqw #ff87ce;letter-spacing:-.3cqw}
+strong{font-weight:600;display:block;font-size:9cqw;line-height:1.4;text-shadow:0 0 2cqw #ff87ce;letter-spacing:-.3cqw}
 button,aside{background:conic-gradient(#afa3af,#fff,#988995,#fcfaff,#b5a5b2,#fff,#afa3af);border:.35cqw solid #674c5f;box-shadow:inset 0 0 0 .35cqw #fffb,0 .5cqw .5cqw #844660;border-radius:99px;color:#432e41;font:bold 2.5cqw Arial;text-shadow:0 1px white;display:grid;place-items:center;padding:0}
 button{cursor:pointer}button:active{filter:brightness(.85)}aside{left:77%;top:22cqw;width:19cqw;height:19cqw}aside button{width:9cqw;height:9cqw}aside:before,aside:after{position:absolute;content:'✿';top:1cqw}aside:after{content:'ϟ';top:14.5cqw}
 #ig,#yt{top:5cqw;width:9%;height:6cqw}#ig{left:77%;border-radius:5cqw 0 0 5cqw}#yt{left:86%;border-radius:0 5cqw 5cqw 0}button[aria-pressed=true]{color:#ac0058;text-decoration:underline}
 #refresh{left:77%;top:45cqw;width:8cqw;height:8cqw;font-size:4cqw}
-b{font-size:7cqw;filter:drop-shadow(0 .45cqw .3cqw #91335677)}.bow{left:1%;top:-1cqw;transform:rotate(-18deg);font-size:10cqw;filter:hue-rotate(325deg) saturate(.65) brightness(1.25)}.star{left:80%;top:12cqw;color:white}.heart{left:87%;top:44cqw;color:#db4685;text-shadow:.3cqw .3cqw white}
 </style>
-<main><article><i></i><i></i><header>PocketShot ♡　　 12.1 MEGA PIXELS</header>
+<main><article><i></i><i></i><header>PocketShot　　 12.1 MEGA PIXELS</header>
 <section><nav><span>▶ SD</span><time></time></nav><div aria-live="polite"><span id="platform"></span><strong></strong><span id="unit"></span></div><footer><span id="statusText"></span><span id="frame"></span></footer></section>
-<button id="ig" aria-label="Instagram">IG</button><button id="yt" aria-label="YouTube">YT</button><aside><button id="next" aria-label="Switch platform">SET</button></aside><button id="refresh" aria-label="Refresh counts">↻</button><b class="bow">🎀</b><b class="star">✧✦</b><b class="heart">♥</b></article></main>
+<button id="ig" aria-label="Instagram">IG</button><button id="yt" aria-label="YouTube">YT</button><aside><button id="next" aria-label="Switch platform">SET</button></aside><button id="refresh" aria-label="Read saved counts">↻</button></article></main>
 <script>
 const $=s=>document.querySelector(s), date=d=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(d).replaceAll('-','.')
 let youtube=false,data={},busy=false,failed=false
@@ -27,17 +27,19 @@ function show(y=youtube){
  platform.textContent=key.toUpperCase();unit.textContent=y?'subscribers':'followers'
  frame.textContent=y?'02/02':'01/02'
  const count=$('strong')
- count.textContent=valid?row.count.toLocaleString('en-US'):'—'
+ count.textContent=valid?(row.approx?'≈ ':'')+row.count.toLocaleString('en-US'):'—'
  count.style.fontSize=Math.min(10,88/count.textContent.length)+'cqw'
  statusText.textContent=busy?'Checking…':valid?(failed?'Saved ':'As of ')+date(new Date(row.updated))+' '+new Date(row.updated).toLocaleTimeString('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit'}):failed?'Unavailable':'Not connected'
 }
-async function update(){
- if(busy)return
- busy=true;show()
- try{const r=await fetch('counts.json?v='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(12000)})
- if(!r.ok)throw Error();data=await r.json()||{};failed=false
- }catch{failed=true}finally{busy=false;show()}
+function update(){
+ const params=new URLSearchParams(location.hash.slice(1))
+ for(const key of ['instagram','youtube']){
+   const raw=params.get(key)||''
+   data[key]=/^\d{1,12}$/.test(raw)?{count:Number(raw),updated:params.get(key+'At'),approx:params.has(key+'Approx')}:null
+ }
+ show()
 }
+addEventListener('hashchange',update)
 ig.onclick=()=>show(false);yt.onclick=()=>show(true);next.onclick=()=>show(!youtube);refresh.onclick=update
 update();setInterval(()=>show(),30000);setInterval(update,300000)
 </script></html>
