@@ -21,7 +21,18 @@ body { margin: 0; padding: 14px; display: grid; min-height: 100svh; place-items:
 .device{position:relative}
 #toggle{position:absolute;inset:0;border-radius:inherit;background:transparent;border:none;cursor:pointer;touch-action:manipulation}
 #toggle:focus-visible{outline:3px solid #863b64}
-#toggle:active~.wheel .center{box-shadow:inset 0 2px 6px #97426988}
+#toggle{z-index:2;-webkit-tap-highlight-color:transparent}
+.wheel{position:relative;background:#bb87a4;overflow:hidden;isolation:isolate}
+.wheel::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:50%;background:radial-gradient(circle at 38% 28%,#fff,#fbf1f6 75%);box-shadow:inset 0 -2px 6px #edcfdf}
+.wheel::before,.wheel>span{transition:transform 150ms ease-out,box-shadow 150ms ease-out}
+.wheel .back{transform-origin:calc(50% + var(--step)) center}
+.wheel .next{transform-origin:calc(50% - var(--step)) center}
+.wheel .menu{transform-origin:center calc(50% + var(--step))}
+.wheel .play{transform-origin:center calc(50% - var(--step))}
+.wheel[data-press=rim]::before,.wheel[data-press=rim]>span:not(.center){transform:var(--tilt);transition-duration:55ms}
+.wheel[data-press=rim]::before{box-shadow:inset var(--shade) 8px #a15c8380}
+.wheel[data-press=center] .center,#toggle:focus-visible:active~.wheel:not([data-press]) .center{transform:scale(.96);box-shadow:inset 0 2px 6px #97426988}
+@media(prefers-reduced-motion:reduce){.wheel::before,.wheel>span{transition:none}}
 </style>
 <main class="device"><button id="toggle" type="button" aria-describedby="date time meta"></button>
   <div class="screen">
@@ -46,6 +57,35 @@ const timeFormat = new Intl.DateTimeFormat("en-US", {
 return {dateFormat,timeFormat}
 }
 const ny=formats("America/New_York"),kr=formats("Asia/Seoul")
+const wheel=document.querySelector('.wheel')
+let releaseTimer, pressedAt, pointer
+button.addEventListener('pointerdown', e=>{
+  if(!e.isPrimary || e.button!==0) return
+  clearTimeout(releaseTimer)
+  delete wheel.dataset.press
+  const b=wheel.getBoundingClientRect()
+  const x=e.clientX-b.left-b.width/2, y=e.clientY-b.top-b.height/2
+  const distance=Math.hypot(x,y)
+  if(distance>b.width/2) return
+  pointer=e.pointerId
+  pressedAt=performance.now()
+  if(distance<=wheel.querySelector('.center').offsetWidth/2){
+    wheel.dataset.press='center'
+    return
+  }
+  wheel.style.setProperty('--step',wheel.clientWidth/3+'px')
+  const dx=x/distance, dy=y/distance
+  wheel.style.setProperty('--tilt', 'perspective('+b.width*2.6+'px) rotate3d('+(-dy)+','+dx+',0,9deg)')
+  wheel.style.setProperty('--shade', (-dx*b.width*.055)+'px '+(-dy*b.width*.055)+'px')
+  wheel.dataset.press='rim'
+})
+function release(e){
+  if(pointer===undefined || (e.pointerId!==undefined && e.pointerId!==pointer)) return
+  pointer=undefined
+  releaseTimer=setTimeout(()=>delete wheel.dataset.press,Math.max(0,145-performance.now()+pressedAt))
+}
+for(const event of ['pointerup','pointercancel','pointerleave']) button.addEventListener(event,release)
+window.addEventListener('blur',release)
 button.onclick=()=>{seoul=!seoul;updateClock()}
 function updateClock(now = new Date()) {
   const {dateFormat,timeFormat}=seoul?kr:ny
