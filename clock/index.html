@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>New York · Pink Pocket Clock</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; padding: 14px; display: grid; min-height: 100svh; place-items: center; font-family: ui-monospace, Menlo, monospace; color: #503449; }
+.device { width: min(100%, 600px); display: grid; grid-template-columns: 1.4fr 1fr; align-items: center; gap: 7%; padding: 5% 6%; border-radius: clamp(16px, 5vw, 40px); border: 1px solid #cc95b0; background: linear-gradient(155deg,#fce2ec 4%,#eab6d0 43%,#f8d5e6 69%,#d899b8); box-shadow: inset 0 0 23px #ae6d8b80,inset 0 2px 8px #fff9,0 7px 18px #75465b24; }
+.screen { display: grid; align-content: center; justify-items: center; gap: clamp(4px,2vw,11px); aspect-ratio: 1.32; min-width: 0; padding: 5px; border: clamp(2px,.7vw,4px) solid #28222a; border-radius: 5px; background: #fffdfd; box-shadow: inset 0 0 9px #e3c9d8,0 0 0 2px #fff5; }
+.date { font-size: clamp(.5rem,2.5vw,.87rem); text-align: center; }
+.time { font-size: clamp(1rem,8vw,3.25rem); font-weight: 800; line-height: 1; letter-spacing: -.08em; font-variant-numeric: tabular-nums; }
+.meta { font-size: clamp(.47rem,2.2vw,.74rem); font-weight: 600; }
+.wheel { display: grid; grid-template: repeat(3,1fr) / repeat(3,1fr); align-items: center; justify-items: center; aspect-ratio: 1; border-radius: 50%; border: 1px solid #d8aec3; background: radial-gradient(circle at 38% 28%, #fff, #fbf1f6 75%); color: #b979a0; box-shadow: inset 0 -2px 6px #edcfdf; font: 600 clamp(.46rem,2.3vw,.85rem) system-ui,sans-serif; }
+.menu { grid-area: 1 / 2; }
+.back { grid-area: 2 / 1; }
+.next { grid-area: 2 / 3; }
+.play { grid-area: 3 / 2; }
+.center { grid-area: 2 / 2; width: 112%; aspect-ratio: 1; border-radius: 50%; border: 1px solid #c999b1; background: linear-gradient(145deg,#e4a7c6,#f7d5e6); }
+</style>
+<main class="device" aria-label="New York clock">
+  <div class="screen">
+    <div class="date" id="date"></div>
+    <time class="time" id="time"></time>
+    <div class="meta" id="meta"></div>
+  </div>
+  <div class="wheel" aria-hidden="true"><span class="menu">MENU</span><span class="back">◀◀</span><span class="center"></span><span class="next">▶▶</span><span class="play">▶Ⅱ</span></div>
+</main>
+<script>
+const timeZone = "America/New_York";
+const dateFormat = new Intl.DateTimeFormat("en-US", {
+  timeZone, weekday: "long", month: "long", day: "numeric"
+});
+const timeFormat = new Intl.DateTimeFormat("en-US", {
+  timeZone, hour: "2-digit", minute: "2-digit", hour12: true,
+  timeZoneName: "short"
+});
+
+function updateClock(now = new Date()) {
+  const parts = Object.fromEntries(
+    timeFormat.formatToParts(now).map(({type, value}) => [type, value])
+  );
+  document.querySelector("#date").textContent = dateFormat.format(now);
+  const time = document.querySelector("#time");
+  time.textContent = parts.hour + ":" + parts.minute;
+  time.dateTime = now.toISOString();
+  document.querySelector("#meta").textContent = parts.dayPeriod + " · " + parts.timeZoneName;
+}
+
+updateClock();
+setInterval(updateClock, 1000);
+document.addEventListener("visibilitychange", () => updateClock());
+</script>
